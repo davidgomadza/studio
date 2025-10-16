@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Loader2 } from 'lucide-react';
@@ -31,7 +31,9 @@ export function PurchaseClient() {
     const [account, setAccount] = useState<string>('');
     const [balance, setBalance] = useState<string>('0');
     const [claimCode, setClaimCode] = useState<string>('');
-    const [isLoginOpen, setIsLoginOpen] = useState(false);
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [pin, setPin] = useState('');
+    const [showPinModal, setShowPinModal] = useState(false);
     const [fromAmount, setFromAmount] = useState('');
     const [toAmount, setToAmount] = useState('');
     const [isLoading, setIsLoading] = useState(false);
@@ -42,7 +44,6 @@ export function PurchaseClient() {
     useEffect(() => {
         const fetchEthPrice = async () => {
             try {
-                // Using a public API to get ETH price
                 const response = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd');
                 const data = await response.json();
                 if (data.ethereum && data.ethereum.usd) {
@@ -101,21 +102,21 @@ export function PurchaseClient() {
 
         setIsLoading(true);
         try {
-            const amountInEth = (parseFloat(GTPS_PRICE_USD) / ethPrice).toFixed(18); // Keep precision
+            const amountInEth = (parseFloat(GTPS_PRICE_USD) / ethPrice).toFixed(18);
             const amountInWei = web3.utils.toWei(amountInEth, 'ether');
 
             const tx = {
                 from: account,
                 to: cryptoPaymentAddress,
                 value: amountInWei,
-                gas: '21000', // Standard gas limit for a simple ETH transfer
+                gas: '21000',
             };
             
-            const txHash = await web3.eth.sendTransaction(tx);
+            const txReceipt = await web3.eth.sendTransaction(tx);
             
             toast({
                 title: "Transaction Successful!",
-                description: `Transaction sent. Hash: ${txHash.transactionHash.slice(0, 10)}...`,
+                description: `Transaction sent. Hash: ${txReceipt.transactionHash.slice(0, 10)}...`,
             });
 
         } catch (error: any) {
@@ -139,9 +140,20 @@ export function PurchaseClient() {
         toast({ title: "Claim Code Generated!", description: `Your code is ${code}`});
     };
     
-    const handleLogin = () => {
-        toast({ title: "Login Successful", description: "Dashboard unlocked!" });
-        setIsLoginOpen(false);
+    const handlePinLogin = () => {
+        if (pin.length >= 4 && pin.length <= 6) {
+            setIsLoggedIn(true);
+            setShowPinModal(false);
+            toast({ title: "Login Successful", description: "You are now logged in." });
+            setPin('');
+        } else {
+            toast({ variant: "destructive", title: "Invalid PIN", description: "PIN must be between 4 and 6 digits." });
+        }
+    }
+    
+    const handleLogout = () => {
+        setIsLoggedIn(false);
+        toast({ title: "Logged Out", description: "You have been successfully logged out." });
     }
     
     const simulateSwap = () => {
@@ -153,13 +165,12 @@ export function PurchaseClient() {
     
     const ethAmountForPurchase = ethPrice ? (parseFloat(GTPS_PRICE_USD) / ethPrice).toFixed(5) : '...';
 
-
     return (
         <Card className="shadow-2xl shadow-primary/20 bg-card/80 backdrop-blur-sm border-primary/30">
             <CardHeader className="text-center">
                 <CardTitle>Wallet & Purchase</CardTitle>
                 <Button onClick={connectWallet} variant="secondary">Connect Optimism Wallet</Button>
-                {account && <p className="text-sm text-muted-foreground pt-2">Connected: {`${account.slice(0,6)}...${account.slice(-4)}`}</p>}
+                {account && <p className="text-sm text-muted-foreground pt-2 break-all px-2">Connected: {account}</p>}
                 <div id="balance" className="text-2xl text-primary font-bold pt-2">GTPS Balance: {balance}</div>
             </CardHeader>
             <CardContent className="space-y-8">
@@ -167,7 +178,7 @@ export function PurchaseClient() {
                 <div className="space-y-4">
                     <h3 className="text-xl font-headline text-center">Purchase 500 GTPS</h3>
                     <Label htmlFor="walletAddr">Your Optimism Wallet Address</Label>
-                    <Input id="walletAddr" placeholder="Your Optimism Wallet Address" value={account} readOnly />
+                    <Input id="walletAddr" placeholder="Connect your wallet to see your address" value={account} readOnly />
                     <Button onClick={handleCryptoPurchase} className="w-full" disabled={isLoading}>
                          {isLoading ? <Loader2 className="animate-spin" /> : `Pay ~${ethAmountForPurchase} ETH (US$20)`}
                     </Button>
@@ -179,7 +190,7 @@ export function PurchaseClient() {
                          <span className='text-muted-foreground'>|</span>
                          <a href={proofEmail} className="text-primary hover:underline">Email Proof</a>
                     </div>
-                     <p className='text-center text-sm text-muted-foreground'>Direct Crypto to: {cryptoPaymentAddress}</p>
+                     <p className='text-center text-sm text-muted-foreground break-all px-2'>Direct Crypto to: {cryptoPaymentAddress}</p>
                 </div>
 
                 <Separator />
@@ -226,18 +237,28 @@ export function PurchaseClient() {
                 </div>
             </CardContent>
             <CardFooter className="flex-col gap-4">
-                 <Dialog open={isLoginOpen} onOpenChange={setIsLoginOpen}>
+                 <Dialog open={showPinModal} onOpenChange={setShowPinModal}>
                     <DialogTrigger asChild>
-                        <Button variant="outline">Login (Optional)</Button>
+                        {isLoggedIn ? (
+                             <Button onClick={handleLogout} variant="outline">Logout</Button>
+                        ) : (
+                            <Button variant="outline">Login with PIN</Button>
+                        )}
                     </DialogTrigger>
                     <DialogContent>
                         <DialogHeader>
-                        <DialogTitle>Secure Login</DialogTitle>
+                            <DialogTitle>Secure PIN Login</DialogTitle>
+                            <DialogDescription>Enter a 4 to 6 digit PIN to secure your session.</DialogDescription>
                         </DialogHeader>
                         <div className="space-y-4">
-                            <Input type="email" placeholder="Email" id="loginEmail" />
-                            <Input type="tel" placeholder="Phone for SMS" />
-                            <Button onClick={handleLogin} className="w-full">Login</Button>
+                            <Input 
+                                type="password" 
+                                placeholder="Enter 4-6 digit PIN"
+                                maxLength={6}
+                                value={pin}
+                                onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} 
+                            />
+                            <Button onClick={handlePinLogin} className="w-full">Login</Button>
                         </div>
                     </DialogContent>
                 </Dialog>
@@ -250,5 +271,3 @@ export function PurchaseClient() {
         </Card>
     );
 }
-
-    

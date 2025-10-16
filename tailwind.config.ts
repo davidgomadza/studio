@@ -85,20 +85,42 @@ export default {
             transform: 'rotateY(360deg)',
           },
         },
+        'spin-slow': {
+          from: { transform: 'rotate(0deg)' },
+          to: { transform: 'rotate(360deg)' },
+        },
         float: {
           '0%, 100%': {
             transform: 'translateY(0px)',
           },
           '50%': {
-            transform: 'translateY(-15px)',
+            transform: 'translateY(-20px)',
           },
         },
+        'text-pop': {
+          '0%, 100%': { transform: 'scale(1)' },
+          '50%': { transform: 'scale(1.1) rotate(-5deg)' },
+        },
+        'pulse-fast': {
+           '0%, 100%': { opacity: '1' },
+           '50%': { opacity: '0.5' },
+        },
+        'ping-slow': {
+          '75%, 100%': {
+            transform: 'scale(1.5)',
+            opacity: '0'
+          }
+        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         'spin-y': 'spin-y 60s linear infinite',
+        'spin-slow': 'spin-slow 20s linear infinite',
         float: 'float 8s ease-in-out infinite',
+        'text-pop': 'text-pop 5s ease-in-out infinite',
+        'pulse-fast': 'pulse-fast 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        'ping-slow': 'ping-slow 3s cubic-bezier(0, 0, 0.2, 1) infinite',
       },
     },
   },
