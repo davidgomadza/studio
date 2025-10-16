@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
-import { Menu } from 'lucide-react';
+import { Menu, Zap } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
@@ -25,7 +25,7 @@ export function Header() {
           href={link.href}
           className={cn(
             'text-sm font-medium transition-colors hover:text-primary',
-            pathname === link.href ? 'text-primary' : 'text-muted-foreground',
+            pathname === link.href ? 'text-primary font-semibold' : 'text-muted-foreground',
             className
           )}
         >
@@ -39,14 +39,15 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 items-center">
         <Link href="/" className="mr-6 flex items-center space-x-2">
-          <span className="font-bold">AGT</span>
+            <Zap className="h-6 w-6 text-primary" />
+            <span className="font-bold font-headline text-lg">AGT</span>
         </Link>
         <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
           <NavLinks />
         </nav>
         <div className="flex flex-1 items-center justify-end space-x-4">
-          <nav className="flex items-center space-x-1">
-            <Button asChild className="hidden md:inline-flex">
+          <nav className="flex items-center space-x-2">
+            <Button asChild>
                 <Link href="https://bitcoinayt.world" target='_blank'>BitcoinAYT</Link>
             </Button>
             <Sheet>

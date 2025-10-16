@@ -3,8 +3,8 @@
     {
       "id": "hero-background",
       "description": "A placeholder image for the hero background, showing an abstract cosmic scene.",
-      "imageUrl": "https://picsum.photos/seed/hero/1920/1080",
-      "imageHint": "abstract universe"
+      "imageUrl": "https://picsum.photos/seed/future/1920/1080",
+      "imageHint": "abstract futuristic"
     },
     {
       "id": "book-of-agt",
