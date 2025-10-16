@@ -22,7 +22,7 @@ export default function BookOfAgtPage() {
 
         <div className="space-y-12">
           <section>
-            <h2 className="text-3xl font-bold mb-6 text-center text-primary-foreground">How to Get The AGT</h2>
+            <h2 className="text-3xl font-bold mb-6 text-center">How to Get The AGT</h2>
             <Card className="bg-primary/5 border-primary/20 shadow-lg">
                 <CardContent className="p-6 text-center">
                     <p className="text-lg text-foreground/90">
@@ -33,7 +33,7 @@ export default function BookOfAgtPage() {
           </section>
 
           <section>
-            <h2 className="text-3xl font-bold mb-6 text-center text-primary-foreground">Benefits of the AGT</h2>
+            <h2 className="text-3xl font-bold mb-6 text-center">Benefits of the AGT</h2>
             <Accordion type="single" collapsible className="w-full">
               {AGT_BENEFITS.map((benefit, index) => (
                 <AccordionItem value={`item-${index}`} key={index}>
@@ -52,7 +52,7 @@ export default function BookOfAgtPage() {
           </section>
           
           <section>
-            <h2 className="text-3xl font-bold mb-6 text-center text-primary-foreground">Sources of Income, Wealth, and Happiness</h2>
+            <h2 className="text-3xl font-bold mb-6 text-center">Sources of Income, Wealth, and Happiness</h2>
              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {AGT_SOURCES_OF_INCOME.map((source, index) => (
                     <Card key={index} className="bg-card/80 backdrop-blur-sm">
@@ -68,7 +68,7 @@ export default function BookOfAgtPage() {
           </section>
 
           <section>
-            <h2 className="text-3xl font-bold mb-6 text-center text-primary-foreground">Participating Conditions</h2>
+            <h2 className="text-3xl font-bold mb-6 text-center">Participating Conditions</h2>
              <div className="space-y-4">
                 {AGT_PARTICIPATION_CONDITIONS.map((condition, index) => (
                     <Card key={index} className="bg-destructive/10 border-destructive/20">
@@ -87,5 +87,3 @@ export default function BookOfAgtPage() {
     </div>
   );
 }
-
-    
