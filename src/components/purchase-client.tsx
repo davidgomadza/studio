@@ -8,8 +8,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { toast } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Loader2 } from 'lucide-react';
 
 declare global {
     interface Window {
@@ -23,6 +24,7 @@ const gtpsContractAddress = '0x9427A2a738AffBc5880F0646b5251069c022e525';
 const cryptoPaymentAddress = "0xe9EC891eAD0E2a4bd3B14f86B9B4aB8eFD1d5180";
 const paypalLink = "https://www.paypal.com/paypalme/davidgomadza";
 const proofEmail = "mailto:liveforever@buythecurefordeath.world";
+const GTPS_PRICE_USD = '20';
 
 export function PurchaseClient() {
     const [web3, setWeb3] = useState<Web3 | null>(null);
@@ -32,6 +34,29 @@ export function PurchaseClient() {
     const [isLoginOpen, setIsLoginOpen] = useState(false);
     const [fromAmount, setFromAmount] = useState('');
     const [toAmount, setToAmount] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+    const [ethPrice, setEthPrice] = useState<number | null>(null);
+
+    const { toast } = useToast();
+
+    useEffect(() => {
+        const fetchEthPrice = async () => {
+            try {
+                // Using a public API to get ETH price
+                const response = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd');
+                const data = await response.json();
+                if (data.ethereum && data.ethereum.usd) {
+                    setEthPrice(data.ethereum.usd);
+                } else {
+                    console.error("Could not fetch ETH price.");
+                }
+            } catch (error) {
+                console.error("Error fetching ETH price:", error);
+            }
+        };
+
+        fetchEthPrice();
+    }, []);
 
     const connectWallet = async () => {
         if (typeof window.ethereum !== 'undefined') {
@@ -41,6 +66,7 @@ export function PurchaseClient() {
                 await window.ethereum.request({ method: 'eth_requestAccounts' });
                 const accounts = await web3Instance.eth.getAccounts();
                 setAccount(accounts[0]);
+                toast({ title: "Wallet Connected", description: `Connected to ${accounts[0].slice(0,6)}...${accounts[0].slice(-4)}` });
             } catch (error) {
                 toast({ variant: "destructive", title: "Connection Failed", description: "Could not connect to the wallet." });
             }
@@ -60,18 +86,47 @@ export function PurchaseClient() {
         try {
             const contract = new web3.eth.Contract(tokenABI, gtpsContractAddress);
             const rawBalance = await contract.methods.balanceOf(account).call();
-            // The balance is a BigInt, convert it to a string, then to a number for formatting.
             const formattedBalance = web3.utils.fromWei(rawBalance.toString(), 'ether');
-            setBalance(formattedBalance);
+            setBalance(Number(formattedBalance).toFixed(2));
         } catch(e) {
             console.error(e)
             setBalance("Error fetching balance");
         }
     };
     
-    const handlePurchase = () => {
+    const handleCryptoPurchase = async () => {
         if (!account) return toast({ variant: "destructive", title: "Wallet Not Connected", description: "Please connect your wallet first." });
-        toast({ title: "Mock Purchase Successful", description: `500 GTPS sent to ${account}. Email proof for real transfer!` });
+        if (!web3) return toast({ variant: "destructive", title: "Web3 not initialized", description: "Please connect your wallet again." });
+        if (!ethPrice) return toast({ variant: "destructive", title: "Could not get ETH price", description: "Unable to calculate transaction amount. Please try again." });
+
+        setIsLoading(true);
+        try {
+            const amountInEth = (parseFloat(GTPS_PRICE_USD) / ethPrice).toFixed(18); // Keep precision
+            const amountInWei = web3.utils.toWei(amountInEth, 'ether');
+
+            const tx = {
+                from: account,
+                to: cryptoPaymentAddress,
+                value: amountInWei,
+                gas: '21000', // Standard gas limit for a simple ETH transfer
+            };
+            
+            const txHash = await web3.eth.sendTransaction(tx);
+            
+            toast({
+                title: "Transaction Successful!",
+                description: `Transaction sent. Hash: ${txHash.transactionHash.slice(0, 10)}...`,
+            });
+
+        } catch (error: any) {
+            toast({
+                variant: "destructive",
+                title: "Transaction Failed",
+                description: error.message || "User denied the transaction or an error occurred.",
+            });
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     const generateClaimCode = () => {
@@ -95,6 +150,9 @@ export function PurchaseClient() {
         setToAmount((from * mockRate).toFixed(8));
         toast({ title: "Swap Simulated", description: "This is a mock swap. The real feature will be in the full app." });
     }
+    
+    const ethAmountForPurchase = ethPrice ? (parseFloat(GTPS_PRICE_USD) / ethPrice).toFixed(5) : '...';
+
 
     return (
         <Card className="shadow-2xl shadow-primary/20 bg-card/80 backdrop-blur-sm border-primary/30">
@@ -110,16 +168,18 @@ export function PurchaseClient() {
                     <h3 className="text-xl font-headline text-center">Purchase 500 GTPS</h3>
                     <Label htmlFor="walletAddr">Your Optimism Wallet Address</Label>
                     <Input id="walletAddr" placeholder="Your Optimism Wallet Address" value={account} readOnly />
-                    <Button onClick={handlePurchase} className="w-full">Pay US$20 (Mock)</Button>
+                    <Button onClick={handleCryptoPurchase} className="w-full" disabled={isLoading}>
+                         {isLoading ? <Loader2 className="animate-spin" /> : `Pay ~${ethAmountForPurchase} ETH (US$20)`}
+                    </Button>
                     <p className="text-xs text-muted-foreground text-center">
-                        For real purchases, use the links below and email your proof of purchase.
+                        Alternatively, use PayPal and email your proof of purchase.
                     </p>
                     <div className="flex justify-center gap-4 text-sm">
                          <a href={paypalLink} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">PayPal</a>
                          <span className='text-muted-foreground'>|</span>
                          <a href={proofEmail} className="text-primary hover:underline">Email Proof</a>
                     </div>
-                     <p className='text-center text-sm text-muted-foreground'>Crypto: {cryptoPaymentAddress}</p>
+                     <p className='text-center text-sm text-muted-foreground'>Direct Crypto to: {cryptoPaymentAddress}</p>
                 </div>
 
                 <Separator />
@@ -130,7 +190,7 @@ export function PurchaseClient() {
                     {claimCode && (
                         <div id="claimCode" className="p-4 bg-secondary rounded-lg">
                            <p>Your Code: <strong className="text-primary">{claimCode}</strong></p>
-                           <p className="text-xs text-muted-foreground">Use: "I hold 500 GTPS – Grant 8000 AGT."</p>
+                           <p className="text-xs text-muted-foreground">Use this code on the Claim AGT page.</p>
                         </div>
                     )}
                 </div>
@@ -159,10 +219,10 @@ export function PurchaseClient() {
                     </div>
                      <div className='space-y-2'>
                            <Label htmlFor='toAmt'>To Amount</Label>
-                           <Input id="toAmt" placeholder="To: Amount (Mock)" value={toAmount} readOnly />
+                           <Input id="toAmt" placeholder="To: Amount" value={toAmount} readOnly />
                      </div>
                     <Button onClick={simulateSwap} className="w-full">Swap</Button>
-                    <p className="text-xs text-muted-foreground text-center">Powered by integrated exchange – Full version in-app.</p>
+                    <p className="text-xs text-muted-foreground text-center">Full version coming soon.</p>
                 </div>
             </CardContent>
             <CardFooter className="flex-col gap-4">
@@ -190,3 +250,5 @@ export function PurchaseClient() {
         </Card>
     );
 }
+
+    

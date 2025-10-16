@@ -4,7 +4,10 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { AGT_BENEFITS, AGT_SOURCES_OF_INCOME } from '@/lib/agt-data';
+import { AGT_BENEFITS, AGT_SOURCES_OF_INCOME, AGT_PARTICIPATION_CONDITIONS } from '@/lib/agt-data';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { CheckCircle2 } from 'lucide-react';
 
 export default function BookOfAgtPage() {
   return (
@@ -17,21 +20,30 @@ export default function BookOfAgtPage() {
           Advanced Genetic-Synthesis Technology (AGT) is the key to living on Earth forever without dying. Extend your life from one year up to 8000 years and more.
         </p>
 
-        <div className="space-y-8">
+        <div className="space-y-12">
           <section>
-            <h2 className="text-2xl font-bold mb-4 text-primary-foreground">How to Get The AGT</h2>
-            <p className="text-foreground/80">
-              Buy Global Transaction Payment Solution (GTPS) then claim the AGT. The number of GTPS you have determines the number of years added to your life, from 1 year up to 8000 years. With enough GTPS to claim 8000 AGT, you can remove death completely.
-            </p>
+            <h2 className="text-3xl font-bold mb-6 text-center text-primary-foreground">How to Get The AGT</h2>
+            <Card className="bg-primary/5 border-primary/20 shadow-lg">
+                <CardContent className="p-6 text-center">
+                    <p className="text-lg text-foreground/90">
+                    Buy <Badge variant="secondary">500 GTPS</Badge> (Global Transaction Payment Solution) on the Optimism network, then use your balance to claim the AGT. The number of GTPS you hold determines the number of years added to your life, up to 8000. With enough GTPS to claim <Badge>8000 AGT</Badge>, you can remove death completely.
+                    </p>
+                </CardContent>
+            </Card>
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold mb-4 text-primary-foreground">Benefits of the AGT</h2>
+            <h2 className="text-3xl font-bold mb-6 text-center text-primary-foreground">Benefits of the AGT</h2>
             <Accordion type="single" collapsible className="w-full">
               {AGT_BENEFITS.map((benefit, index) => (
                 <AccordionItem value={`item-${index}`} key={index}>
-                  <AccordionTrigger className="text-lg">{benefit.title}</AccordionTrigger>
-                  <AccordionContent className="text-base text-foreground/80">
+                  <AccordionTrigger className="text-xl hover:no-underline">
+                    <div className="flex items-center gap-3">
+                        <CheckCircle2 className="h-5 w-5 text-primary" />
+                        <span>{benefit.title}</span>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="text-base text-foreground/80 pl-9">
                     {benefit.description}
                   </AccordionContent>
                 </AccordionItem>
@@ -40,13 +52,33 @@ export default function BookOfAgtPage() {
           </section>
           
           <section>
-            <h2 className="text-2xl font-bold mb-4 text-primary-foreground">Sources of Income, Wealth, and Happiness</h2>
-             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <h2 className="text-3xl font-bold mb-6 text-center text-primary-foreground">Sources of Income, Wealth, and Happiness</h2>
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {AGT_SOURCES_OF_INCOME.map((source, index) => (
-                    <div key={index} className="p-4 border rounded-lg bg-card text-card-foreground">
-                        <h3 className="font-bold text-lg">{source.name}</h3>
+                    <Card key={index} className="bg-card/80 backdrop-blur-sm">
+                      <CardHeader>
+                        <CardTitle className='text-xl text-primary'>{source.name}</CardTitle>
+                      </CardHeader>
+                      <CardContent>
                         <p className="text-sm text-muted-foreground">{source.description}</p>
-                    </div>
+                      </CardContent>
+                    </Card>
+                ))}
+             </div>
+          </section>
+
+          <section>
+            <h2 className="text-3xl font-bold mb-6 text-center text-primary-foreground">Participating Conditions</h2>
+             <div className="space-y-4">
+                {AGT_PARTICIPATION_CONDITIONS.map((condition, index) => (
+                    <Card key={index} className="bg-destructive/10 border-destructive/20">
+                      <CardHeader>
+                        <CardTitle className='text-lg text-destructive-foreground'>{condition.title}</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm text-foreground/80">{condition.description}</p>
+                      </CardContent>
+                    </Card>
                 ))}
              </div>
           </section>
@@ -55,3 +87,5 @@ export default function BookOfAgtPage() {
     </div>
   );
 }
+
+    

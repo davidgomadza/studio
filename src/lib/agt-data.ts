@@ -59,3 +59,16 @@ export const AGT_SOURCES_OF_INCOME = [
         description: "A primary source of income and wealth for those living on earth forever."
     },
 ];
+
+export const AGT_PARTICIPATION_CONDITIONS = [
+    {
+        title: "Exclusion of Millionaires and Billionaires",
+        description: "No millionaires and billionaires are allowed to participate or claim the AGT through holding GTPS tokens. This generous offer is to raise quick funds and benefit our early adopters. Prices for billionaires for the AGT is US$1 million. Prices for millionaires for the AGT is US$100,000."
+    },
+    {
+        title: "One Entry Per Person",
+        description: "Each 500 GTPS is for one person. No buying for others; it's one entry per person. We can check if need be."
+    }
+];
+
+    
