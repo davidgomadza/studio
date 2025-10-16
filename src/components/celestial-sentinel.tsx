@@ -30,15 +30,15 @@ export default function CelestialSentinel() {
     startTransition(async () => {
       const result = await runDetection();
       
-      if (result.includes('No transenders detected')) {
-        setDetectionMessage(result);
+      if (!result.threatDetected) {
+        setDetectionMessage(result.disposalStatus);
         toast({
           title: 'Scan Complete',
-          description: result,
+          description: result.disposalStatus,
         });
         setStatus('idle');
       } else {
-        setDetectionMessage(`Threat Identified: ${result}. Engaging disposal protocol.`);
+        setDetectionMessage(result.disposalStatus);
         toast({
           title: 'Threat Detected!',
           description: 'Engaging defensive formation.',
