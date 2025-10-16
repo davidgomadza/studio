@@ -1,0 +1,192 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import Web3 from 'web3';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Separator } from '@/components/ui/separator';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { toast } from '@/hooks/use-toast';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+
+declare global {
+    interface Window {
+        ethereum?: any;
+        web3?: any;
+    }
+}
+
+const tokenABI: any[] = [{"constant":true,"inputs":[{"name":"_owner","type":"address"}],"name":"balanceOf","outputs":[{"name":"balance","type":"uint256"}],"type":"function"}];
+const gtpsContractAddress = '0x9427A2a738AffBc5880F0646b5251069c022e525';
+const cryptoPaymentAddress = "0xe9EC891eAD0E2a4bd3B14f86B9B4aB8eFD1d5180";
+const paypalLink = "https://www.paypal.com/paypalme/davidgomadza";
+const proofEmail = "mailto:liveforever@buythecurefordeath.world";
+
+export function PurchaseClient() {
+    const [web3, setWeb3] = useState<Web3 | null>(null);
+    const [account, setAccount] = useState<string>('');
+    const [balance, setBalance] = useState<string>('0');
+    const [claimCode, setClaimCode] = useState<string>('');
+    const [isLoginOpen, setIsLoginOpen] = useState(false);
+    const [fromAmount, setFromAmount] = useState('');
+    const [toAmount, setToAmount] = useState('');
+
+    const connectWallet = async () => {
+        if (typeof window.ethereum !== 'undefined') {
+            try {
+                const web3Instance = new Web3(window.ethereum);
+                setWeb3(web3Instance);
+                await window.ethereum.request({ method: 'eth_requestAccounts' });
+                const accounts = await web3Instance.eth.getAccounts();
+                setAccount(accounts[0]);
+            } catch (error) {
+                toast({ variant: "destructive", title: "Connection Failed", description: "Could not connect to the wallet." });
+            }
+        } else {
+            toast({ variant: "destructive", title: "MetaMask Not Found", description: "Please install MetaMask to use this feature." });
+        }
+    };
+
+    useEffect(() => {
+        if (web3 && account) {
+            checkBalance();
+        }
+    }, [web3, account]);
+
+    const checkBalance = async () => {
+        if (!web3 || !account) return;
+        try {
+            const contract = new web3.eth.Contract(tokenABI, gtpsContractAddress);
+            const rawBalance = await contract.methods.balanceOf(account).call();
+            // The balance is a BigInt, convert it to a string, then to a number for formatting.
+            const formattedBalance = web3.utils.fromWei(rawBalance.toString(), 'ether');
+            setBalance(formattedBalance);
+        } catch(e) {
+            console.error(e)
+            setBalance("Error fetching balance");
+        }
+    };
+    
+    const handlePurchase = () => {
+        if (!account) return toast({ variant: "destructive", title: "Wallet Not Connected", description: "Please connect your wallet first." });
+        toast({ title: "Mock Purchase Successful", description: `500 GTPS sent to ${account}. Email proof for real transfer!` });
+    };
+
+    const generateClaimCode = () => {
+        const bal = parseFloat(balance);
+        if (isNaN(bal) || bal < 500) {
+            return toast({ variant: "destructive", title: "Insufficient Balance", description: "You need at least 500 GTPS to generate a claim code." });
+        }
+        const code = 'AGT-CLAIM-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+        setClaimCode(code);
+        toast({ title: "Claim Code Generated!", description: `Your code is ${code}`});
+    };
+    
+    const handleLogin = () => {
+        toast({ title: "Login Successful", description: "Dashboard unlocked!" });
+        setIsLoginOpen(false);
+    }
+    
+    const simulateSwap = () => {
+        const from = parseFloat(fromAmount) || 0;
+        const mockRate = 0.00001;
+        setToAmount((from * mockRate).toFixed(8));
+        toast({ title: "Swap Simulated", description: "This is a mock swap. The real feature will be in the full app." });
+    }
+
+    return (
+        <Card className="shadow-2xl shadow-primary/20 bg-card/80 backdrop-blur-sm border-primary/30">
+            <CardHeader className="text-center">
+                <CardTitle>Wallet & Purchase</CardTitle>
+                <Button onClick={connectWallet} variant="secondary">Connect Optimism Wallet</Button>
+                {account && <p className="text-sm text-muted-foreground pt-2">Connected: {`${account.slice(0,6)}...${account.slice(-4)}`}</p>}
+                <div id="balance" className="text-2xl text-primary font-bold pt-2">GTPS Balance: {balance}</div>
+            </CardHeader>
+            <CardContent className="space-y-8">
+                <Separator />
+                <div className="space-y-4">
+                    <h3 className="text-xl font-headline text-center">Purchase 500 GTPS</h3>
+                    <Label htmlFor="walletAddr">Your Optimism Wallet Address</Label>
+                    <Input id="walletAddr" placeholder="Your Optimism Wallet Address" value={account} readOnly />
+                    <Button onClick={handlePurchase} className="w-full">Pay US$20 (Mock)</Button>
+                    <p className="text-xs text-muted-foreground text-center">
+                        For real purchases, use the links below and email your proof of purchase.
+                    </p>
+                    <div className="flex justify-center gap-4 text-sm">
+                         <a href={paypalLink} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">PayPal</a>
+                         <span className='text-muted-foreground'>|</span>
+                         <a href={proofEmail} className="text-primary hover:underline">Email Proof</a>
+                    </div>
+                     <p className='text-center text-sm text-muted-foreground'>Crypto: {cryptoPaymentAddress}</p>
+                </div>
+
+                <Separator />
+
+                <div className="space-y-4 text-center">
+                    <h3 className="text-xl font-headline">Claim Your 8000 AGT</h3>
+                    <Button onClick={generateClaimCode} className="w-full">Generate Claim Code (If Balance &gt;= 500)</Button>
+                    {claimCode && (
+                        <div id="claimCode" className="p-4 bg-secondary rounded-lg">
+                           <p>Your Code: <strong className="text-primary">{claimCode}</strong></p>
+                           <p className="text-xs text-muted-foreground">Use: "I hold 500 GTPS – Grant 8000 AGT."</p>
+                        </div>
+                    )}
+                </div>
+
+                <Separator />
+                
+                <div className="bg-primary/10 p-4 rounded-lg space-y-4">
+                    <h3 className="text-xl font-headline text-center">🔄 Crypto Swap/Exchange (Demo)</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                        <div className='space-y-2'>
+                           <Label htmlFor='fromAmt'>From Amount</Label>
+                           <Input id="fromAmt" type="number" placeholder="From: GTPS Amount" value={fromAmount} onChange={(e) => setFromAmount(e.target.value)} />
+                        </div>
+                        <div className='space-y-2'>
+                            <Label>Conversion</Label>
+                             <Select defaultValue="gtps-btc">
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Select currency" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="gtps-btc">GTPS to BTC</SelectItem>
+                                    <SelectItem value="gtps-btcyt">GTPS to BTCYT</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
+                     <div className='space-y-2'>
+                           <Label htmlFor='toAmt'>To Amount</Label>
+                           <Input id="toAmt" placeholder="To: Amount (Mock)" value={toAmount} readOnly />
+                     </div>
+                    <Button onClick={simulateSwap} className="w-full">Swap</Button>
+                    <p className="text-xs text-muted-foreground text-center">Powered by integrated exchange – Full version in-app.</p>
+                </div>
+            </CardContent>
+            <CardFooter className="flex-col gap-4">
+                 <Dialog open={isLoginOpen} onOpenChange={setIsLoginOpen}>
+                    <DialogTrigger asChild>
+                        <Button variant="outline">Login (Optional)</Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                        <DialogTitle>Secure Login</DialogTitle>
+                        </DialogHeader>
+                        <div className="space-y-4">
+                            <Input type="email" placeholder="Email" id="loginEmail" />
+                            <Input type="tel" placeholder="Phone for SMS" />
+                            <Button onClick={handleLogin} className="w-full">Login</Button>
+                        </div>
+                    </DialogContent>
+                </Dialog>
+                <div className="flex justify-center gap-4 text-sm">
+                    <a href="https://bitcoinayt.world" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Bitcoinayt.world</a>
+                    <a href="https://twofuture.world" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">TwoFuture.world</a>
+                </div>
+                 <a href={`https://optimistic.etherscan.io/token/${gtpsContractAddress}`} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline">View GTPS Contract</a>
+            </CardFooter>
+        </Card>
+    );
+}
