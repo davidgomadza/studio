@@ -1,10 +1,22 @@
 {
   "placeholderImages": [
     {
-      "id": "aceto-planet",
-      "description": "A placeholder image for the planet Aceto, appearing as a cold, icy world.",
-      "imageUrl": "https://picsum.photos/seed/aceto/200/200",
-      "imageHint": "icy planet"
+      "id": "hero-background",
+      "description": "A placeholder image for the hero background, showing an abstract cosmic scene.",
+      "imageUrl": "https://picsum.photos/seed/hero/1920/1080",
+      "imageHint": "abstract universe"
+    },
+    {
+      "id": "book-of-agt",
+      "description": "An old, mystical book.",
+      "imageUrl": "https://picsum.photos/seed/book/600/800",
+      "imageHint": "mystical book"
+    },
+    {
+      "id": "gtps-token",
+      "description": "A futuristic digital token.",
+      "imageUrl": "https://picsum.photos/seed/gtps/400/400",
+      "imageHint": "digital token"
     }
   ]
 }

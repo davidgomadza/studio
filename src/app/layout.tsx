@@ -3,6 +3,7 @@ import { Inter, Space_Grotesk as SpaceGrotesk } from 'next/font/google';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
+import { Header } from '@/components/header';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -15,8 +16,8 @@ const spaceGrotesk = SpaceGrotesk({
 });
 
 export const metadata: Metadata = {
-  title: 'Celestial Sentinel',
-  description: 'Interactive celestial defense system.',
+  title: 'On-Earth Forever Champagne',
+  description: 'Extend your life. Claim your AGT.',
 };
 
 export default function RootLayout({
@@ -28,11 +29,12 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <body
         className={cn(
-          'font-body antialiased',
+          'min-h-screen font-body antialiased',
           inter.variable,
           spaceGrotesk.variable
         )}
       >
+        <Header />
         {children}
         <Toaster />
       </body>
