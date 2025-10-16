@@ -3,7 +3,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
-import { Check, Zap } from 'lucide-react';
+import { Zap } from 'lucide-react';
 
 export default function Home() {
   const heroImage = PlaceHolderImages.find((p) => p.id === 'hero-background');
